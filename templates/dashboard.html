@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard</title>
+    {{ bootstrap.load_css() }}
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-dark bg-dark mb-4">
+      <div class="container">
+        <span class="navbar-brand">Profile: {{ user_name }}</span>
+        <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
+      </div>
+    </nav>
+
+    <div class="container">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endwith %}
+
+      <div class="row g-4">
+        <!-- Left column: Circles list + Create Circle form -->
+        <div class="col-md-4">
+          <div class="card mb-4">
+            <div class="card-header">Your Circles</div>
+            <div class="list-group list-group-flush">
+              {% for circle in circles %}
+                <a
+                  href="{{ url_for('dashboard', circle_id=circle.id) }}"
+                  class="list-group-item list-group-item-action d-flex justify-content-between align-items-center {% if selected_circle and circle.id == selected_circle.id %}active{% endif %}"
+                >
+                  <span>{{ circle.name }}</span>
+                  <span class="badge bg-secondary">{{ circle.role }}</span>
+                </a>
+              {% else %}
+                <div class="list-group-item text-muted">You are not in any circles yet.</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Create a New Circle</div>
+            <div class="card-body">
+              <form method="POST" action="{{ url_for('create_circle_route') }}">
+                {{ create_form.hidden_tag() }}
+                <div class="mb-3">
+                  {{ create_form.circle_name.label(class="form-label") }}
+                  {{ create_form.circle_name(class="form-control") }}
+                </div>
+                {{ create_form.submit(class="btn btn-primary w-100") }}
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Active circle details & members -->
+        <div class="col-md-8">
+          <div class="card">
+            <div class="card-header">
+              {% if selected_circle %}
+                {{ selected_circle.name }}
+              {% else %}
+                No Circle Selected
+              {% endif %}
+            </div>
+            <div class="card-body">
+              {% if selected_circle %}
+                <p class="text-muted">Your role: <strong>{{ selected_circle.role }}</strong></p>
+                <h6>Members</h6>
+                <ul class="list-group">
+                  {% for member_id, username, role in members %}
+                    <li class="list-group-item d-flex justify-content-between">
+                      <span>{{ username }}</span>
+                      <span class="badge bg-info text-dark">{{ role }}</span>
+                    </li>
+                  {% endfor %}
+                </ul>
+              {% else %}
+                <p class="mb-0">Create your first circle on the left to get started.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {{ bootstrap.load_js() }}
+  </body>
+</html>
