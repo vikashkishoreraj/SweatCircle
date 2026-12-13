@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+*.local
+
+# Dependencies & build artifacts
+node_modules/
+__pycache__/
+*.pyc
+dist/
+build/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Keep a specific example file even if .env* is ignored
+!.env.example
