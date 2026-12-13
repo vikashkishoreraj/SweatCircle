@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    {{ bootstrap.load_css() }}
+</head>
+<body class="bg-light d-flex align-items-center vh-100">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5 col-lg-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <h3 class="text-center mb-4">Sign In</h3>
+                        {% from 'bootstrap5/utils.html' import render_messages %}
+                        {{ render_messages() }}
+                        {% from 'bootstrap5/form.html' import render_form %}
+                        {{ render_form(form, button_style='primary w-100') }}
+
+                        <div class="text-center mt-3">
+                            <small class="text-muted">Don't have an account? <a href="#">Register</a></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{ bootstrap.load_js() }}
+</body>
+</html>
