@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Dashboard</title>
+    <title>Dashboard - SweatCircle</title>
     {{ bootstrap.load_css() }}
   </head>
   <body class="bg-light">
@@ -58,7 +58,7 @@
           </div>
         </div>
 
-        <!-- Right column: Active circle details & members -->
+        <!-- Right column: Active circle details, add-member form, and members -->
         <div class="col-md-8">
           <div class="card">
             <div class="card-header">
@@ -71,13 +71,32 @@
             <div class="card-body">
               {% if selected_circle %}
                 <p class="text-muted">Your role: <strong>{{ selected_circle.role }}</strong></p>
+
+                {% if selected_circle.role == 'owner' and add_member_form %}
+                  <form
+                    method="POST"
+                    action="{{ url_for('add_circle_member_route', circle_id=selected_circle.id) }}"
+                    class="row g-2 mb-4"
+                  >
+                    {{ add_member_form.hidden_tag() }}
+                    <div class="col-sm-8">
+                      {{ add_member_form.username(class="form-control") }}
+                    </div>
+                    <div class="col-sm-4">
+                      {{ add_member_form.submit(class="btn btn-success w-100") }}
+                    </div>
+                  </form>
+                {% endif %}
+
                 <h6>Members</h6>
                 <ul class="list-group">
                   {% for member_id, username, role in members %}
-                    <li class="list-group-item d-flex justify-content-between">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
                       <span>{{ username }}</span>
                       <span class="badge bg-info text-dark">{{ role }}</span>
                     </li>
+                  {% else %}
+                    <li class="list-group-item text-muted">No members found.</li>
                   {% endfor %}
                 </ul>
               {% else %}

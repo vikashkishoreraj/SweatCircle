@@ -26,6 +26,14 @@ class CreateCircleForm(FlaskForm):
     circle_name = StringField("Circle name", validators=[DataRequired()], render_kw={"placeholder": "GOATS"},)
     submit = SubmitField("Create Circle")
 
+class AddMemberForm(FlaskForm):
+    username = StringField(
+        "Username to add",
+        validators=[DataRequired()],
+        render_kw={"placeholder": "bob"},
+    )
+    submit = SubmitField("Add to Circle")
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
@@ -106,6 +114,7 @@ def dashboard():
         selected_circle=selected_circle,
         members=members,
         create_form=create_form,
+        add_member_form=AddMemberForm(),
     )
 
 
@@ -125,7 +134,34 @@ def create_circle_route():
     flash("Please enter a valid circle name.", "danger")
     return redirect(url_for("dashboard"))
 
+@app.route("/circles/<int:circle_id>/members/add", methods=["POST"])
+@login_required
+def add_circle_member_route(circle_id: int):
+    form = AddMemberForm()
+    if not form.validate_on_submit():
+        flash("Please enter a valid username.", "danger")
+        return redirect(url_for("dashboard", circle_id=circle_id))
 
+    user_circles = get_user_circles(session["user_id"])
+    target_circle = next((c for c in user_circles if c["id"] == circle_id), None)
+
+    if target_circle is None or target_circle["role"] != "owner":
+        flash("Only the circle owner can add members to this circle.", "danger")
+        return redirect(url_for("dashboard", circle_id=circle_id))
+
+    target_username = form.username.data.strip()
+    target_user_id = get_user_by_username(target_username)
+    if target_user_id is None:
+        flash(f"No user found with username '{target_username}'.", "danger")
+        return redirect(url_for("dashboard", circle_id=circle_id))
+
+    added = add_user_to_circle(circle_id, target_user_id, role="member")
+    if not added:
+        flash(f"'{target_username}' is already in '{target_circle['name']}'.", "warning")
+    else:
+        flash(f"Added '{target_username}' to '{target_circle['name']}'!", "success")
+
+    return redirect(url_for("dashboard", circle_id=circle_id))
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000, debug=True)

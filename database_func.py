@@ -148,6 +148,14 @@ def get_user_circles(user_id: int) -> list[dict]:
         for r in rows
     ]
 
+def get_user_by_username(username: str) -> int | None:
+    with sqlite3.connect(DB_PATH) as conn:
+        row = conn.execute(
+            "SELECT id FROM users WHERE username = ?",
+            (username,),
+        ).fetchone()
+    return row[0] if row else None
+
 # if __name__ == "__main__":
 #     init_db()
 #     alice_id = register_user("alice", "S3cur3P@ssword!")
