@@ -1,8 +1,10 @@
 from flask import Flask, flash, redirect, render_template, session, url_for
 from flask_bootstrap import Bootstrap5
 from flask_wtf import FlaskForm
-from wtforms import EmailField, PasswordField, SubmitField, StringField
+from wtforms import EmailField, PasswordField, SubmitField
 from wtforms.validators import DataRequired, Email
+from database_func import *
+
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'bobob'
@@ -17,8 +19,8 @@ class LoginForm(FlaskForm):
 class RegisterForm(FlaskForm):
     email = EmailField('Email Address', validators=[DataRequired(), Email()], render_kw={'placeholder': 'name@example.com'},)
     password = PasswordField('Password', validators=[DataRequired()], render_kw={'placeholder': 'Enter your password'},)
-    name = StringField('Name', validators=[DataRequired()], render_kw={'placeholder': 'Enter your name'})
     submit = SubmitField('Create Account')
+
 
 @app.route('/')
 def home():
@@ -32,7 +34,7 @@ def login():
         email = form.email.data
         password = form.password.data
 
-        if email == 'admin@gmail.com' and password == 'bobob':
+        if verify_login(email, password):
             session['user'] = email
             flash('Logged in successfully!', 'success')
             return redirect(url_for('login'))
@@ -44,19 +46,15 @@ def login():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     form = RegisterForm()
-
     if form.validate_on_submit():
         email = form.email.data
         password = form.password.data
-        name = form.name.data
-
-        if email == 'admin@gmail.com' and password == 'bobob':
-            session['user'] = email
-            flash('Account created successfully!', 'success')
-            return redirect(url_for('login'))
-
-
+        register_user(email, password)
+        session['user'] = email
+        flash('Account created successfully!', 'success')
+        return redirect(url_for('login'))
     return render_template('register.html', form=form)
 
 if __name__ == '__main__':
+    init_db()
     app.run(host='0.0.0.0', port=5000, debug=True)
